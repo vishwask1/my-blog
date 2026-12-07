@@ -47,7 +47,7 @@
     }
 
     img {
-      @apply border-border mx-auto border;
+      @apply mx-auto border-0;
     }
 
     img[role="button"] {
