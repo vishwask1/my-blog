@@ -5,6 +5,8 @@
   .app-prose {
     @apply prose;
     font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.75;
 
     h1,
     h2,

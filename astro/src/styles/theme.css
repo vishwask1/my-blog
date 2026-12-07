@@ -8,7 +8,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --font-app: var(--font-manrope);
-  --font-serif: var(--font-libre-baskerville);
+  --font-serif: var(--font-lora);
 }
 
 /* Light theme values */
