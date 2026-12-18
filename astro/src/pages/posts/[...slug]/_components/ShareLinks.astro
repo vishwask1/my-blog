@@ -29,26 +29,118 @@ const items = await Promise.all(
 );
 ---
 
-{
-  items.some(({ Icon }) => Icon) && (
-    <div class="flex flex-none flex-col items-center justify-center gap-1 md:items-start">
-      <span class="italic">{t.post.sharePostIntro}</span>
-      <div class="text-center">
-        {items.map(({ url, title, Icon }) =>
-          Icon ? (
-            <LinkButton
-              href={`${url}${pageUrl}`}
-              class="scale-90 p-2 hover:rotate-6 sm:p-1"
-              title={title}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Icon class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" />
-              <span class="sr-only">{title}</span>
-            </LinkButton>
-          ) : null
-        )}
-      </div>
-    </div>
-  )
-}
+<div
+  class="flex w-full flex-wrap items-center gap-x-3 gap-y-1"
+  data-share-container
+>
+  <span class="italic">{t.post.sharePostIntro}</span>
+  <div class="flex items-center gap-1">
+    <button
+      type="button"
+      data-share-page
+      data-share-url={pageUrl.href}
+      class="focus-outline group scale-90 p-2 hover:rotate-6 hover:text-accent sm:p-1"
+      title="Share this post"
+      aria-label="Share this post"
+    >
+      <svg
+        class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="18" cy="5" r="3"></circle>
+        <circle cx="6" cy="12" r="3"></circle>
+        <circle cx="18" cy="19" r="3"></circle>
+        <path d="m8.7 10.7 6.6-3.4M8.7 13.3l6.6 3.4"></path>
+      </svg>
+    </button>
+    {
+      items.map(({ url, title, Icon }) =>
+        Icon ? (
+          <LinkButton
+            href={`${url}${pageUrl}`}
+            class="scale-90 p-2 hover:rotate-6 sm:p-1"
+            title={title}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" />
+            <span class="sr-only">{title}</span>
+          </LinkButton>
+        ) : null
+      )
+    }
+  </div>
+  <span
+    data-share-page-status
+    class="text-muted-foreground text-xs"
+    aria-live="polite"
+  ></span>
+</div>
+
+<script>
+  const shareButton =
+    document.querySelector<HTMLButtonElement>("[data-share-page]");
+
+  if (shareButton) {
+    const copyLink = async (url: string) => {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+        return true;
+      }
+
+      const helper = document.createElement("textarea");
+      helper.value = url;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+
+      try {
+        helper.select();
+        return document.execCommand("copy");
+      } finally {
+        helper.remove();
+      }
+    };
+
+    shareButton.addEventListener("click", async () => {
+      const url =
+        shareButton.dataset.shareUrl || shareButton.ownerDocument.location.href;
+      const status = shareButton.closest("[data-share-container]")?.querySelector(
+        "[data-share-page-status]"
+      );
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url });
+          return;
+        } catch (error) {
+          if (error instanceof DOMException && error.name === "AbortError") {
+            return;
+          }
+        }
+      }
+
+      try {
+        const copied = await copyLink(url);
+        if (copied) {
+          if (status) status.textContent = "Link copied";
+
+          window.setTimeout(() => {
+            if (status) status.textContent = "";
+          }, 2000);
+        } else {
+          if (status) status.textContent = "Could not share or copy the link.";
+        }
+      } catch {
+        if (status) status.textContent = "Could not share or copy the link.";
+      }
+    });
+  }
+</script>

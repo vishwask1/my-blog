@@ -30,6 +30,7 @@ const formId = `feedback-form-${Math.random().toString(36).slice(2, 8)}`;
       />
       <textarea
         name="message"
+        data-message-input
         required
         rows={compact ? 3 : 4}
         placeholder="Your message"
@@ -40,7 +41,8 @@ const formId = `feedback-form-${Math.random().toString(36).slice(2, 8)}`;
 
       <button
         type="submit"
-        class="self-start rounded bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition hover:opacity-90"
+        disabled
+        class="self-start rounded bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50"
       >
         Send
       </button>
@@ -63,13 +65,37 @@ const formId = `feedback-form-${Math.random().toString(36).slice(2, 8)}`;
   const wrapper = document.getElementById(`${formId}-wrapper`);
   const success = document.getElementById(`${formId}-success`);
   const errorMsg = form?.querySelector(".feedback-error");
+  const message = form?.querySelector("[data-message-input]");
+  const submitBtn = form?.querySelector('button[type="submit"]');
+  let isSubmitting = false;
+
+  const updateSubmitState = () => {
+    if (
+      submitBtn instanceof HTMLButtonElement &&
+      message instanceof HTMLTextAreaElement
+    ) {
+      submitBtn.disabled = isSubmitting || message.value.trim().length === 0;
+    }
+  };
+
+  message?.addEventListener("input", updateSubmitState);
+  updateSubmitState();
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     errorMsg?.classList.add("hidden");
 
-    const submitBtn = form.querySelector("button[type=submit]");
-    if (submitBtn) submitBtn.disabled = true;
+    if (
+      !(message instanceof HTMLTextAreaElement) ||
+      message.value.trim().length === 0
+    ) {
+      updateSubmitState();
+      return;
+    }
+
+    if (isSubmitting) return;
+    isSubmitting = true;
+    updateSubmitState();
 
     try {
       const response = await fetch(form.action, {
@@ -83,11 +109,13 @@ const formId = `feedback-form-${Math.random().toString(36).slice(2, 8)}`;
         success.classList.remove("hidden");
       } else {
         errorMsg?.classList.remove("hidden");
-        if (submitBtn) submitBtn.disabled = false;
+        isSubmitting = false;
+        updateSubmitState();
       }
     } catch {
       errorMsg?.classList.remove("hidden");
-      if (submitBtn) submitBtn.disabled = false;
+      isSubmitting = false;
+      updateSubmitState();
     }
   });
 </script>
