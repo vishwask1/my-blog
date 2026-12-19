@@ -32,7 +32,7 @@ export default defineAstroPaperConfig({
     editPost: {
       enabled: false,
     },
-    search: "pagefind",
+    search: false,
   },
   socials: [
     { name: "github", url: "https://github.com/vishwask1" },
