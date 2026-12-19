@@ -1,5 +1,5 @@
 ---
-title: Only if
+title: Same as Yesterday
 description: ""
 pubDatetime: 2026-03-27T05:00:00Z
 author: "Vishwas"
