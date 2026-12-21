@@ -1,6 +1,5 @@
 ---
 import { Font } from "astro:assets";
-import { ClientRouter } from "astro:transitions";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { getAssetPath } from "@/utils/withBase";
@@ -111,9 +110,7 @@ const rssHref = getRelativeLocaleUrl(
         // Expose value so theme.ts can skip re-detection.
         window.__theme = { value: theme };
       })();
-    </script>
-
-    <ClientRouter />
+    </script>    
   </head>
   <body
     class="bg-background font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground flex min-h-svh flex-col"
