@@ -33,7 +33,7 @@ const recommendedPosts = relatedPosts.length > 0 ? relatedPosts : getSortedPosts
 {
   recommendedPosts.length > 0 && (
     <section class="my-6 border-border border-t pt-6" data-pagefind-ignore>
-      <h2 class="mb-3 text-lg font-semibold">Read next</h2>
+      <h2 class="mb-3 text-lg font-semibold">Related posts</h2>
       <div class="grid gap-3 sm:grid-cols-3">
         {recommendedPosts.slice(0, 3).map(post => (
           <a

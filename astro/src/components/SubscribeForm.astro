@@ -1,0 +1,92 @@
+---
+export interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<section
+  id="subscribe"
+  class:list={[
+    "border-border",
+    compact ? "border-t pt-6" : "my-8 border-y py-8",
+  ]}
+  aria-labelledby="subscribe-heading"
+>
+  <div class:list={{ "mx-auto max-w-xl text-center": !compact }}>
+    <h2
+      id="subscribe-heading"
+      class:list={[
+        "font-app font-semibold tracking-wide",
+        compact ? "mt-0 mb-2 text-lg" : "text-2xl",
+      ]}
+    >
+      Subscribe to new posts
+    </h2>
+    <p class="font-app text-muted-foreground mt-2 text-sm font-normal">
+      Occasional updates, straight to your inbox.
+    </p>
+    <form
+      data-subscribe-form
+      action="https://buttondown.com/api/emails/embed-subscribe/vishwask"
+      method="post"
+      class:list={[
+        "flex max-w-md flex-col gap-3",
+        compact ? "mt-4" : "mx-auto mt-5 sm:flex-row",
+      ]}
+    >
+      <label class="sr-only" for="buttondown-email"> Enter your email </label>
+      <input
+        type="email"
+        name="email"
+        id="buttondown-email"
+        data-subscribe-email
+        autocomplete="email"
+        required
+        placeholder="you@example.com"
+        class="border-border bg-background text-foreground placeholder:text-muted-foreground focus:ring-accent min-w-0 flex-1 rounded-md border px-3 py-2 focus:ring-2 focus:outline-none"
+      />
+      <button
+        type="submit"
+        data-subscribe-submit
+        disabled
+        class="bg-accent text-accent-foreground rounded-md px-4 py-2 font-medium transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Subscribe
+      </button>
+    </form>
+  </div>
+</section>
+
+<script>
+  function initializeSubscribeForms() {
+    const forms = document.querySelectorAll<HTMLFormElement>(
+      "[data-subscribe-form]"
+    );
+
+    forms.forEach(form => {
+      if (form.dataset.initialized === "true") return;
+
+      const emailInput = form.querySelector<HTMLInputElement>(
+        "[data-subscribe-email]"
+      );
+      const submitButton = form.querySelector<HTMLButtonElement>(
+        "[data-subscribe-submit]"
+      );
+
+      if (!emailInput || !submitButton) return;
+
+      const updateSubmitState = () => {
+        submitButton.disabled = emailInput.value.trim().length === 0;
+      };
+
+      emailInput.addEventListener("input", updateSubmitState);
+      form.dataset.initialized = "true";
+      updateSubmitState();
+    });
+  }
+
+  initializeSubscribeForms();
+  document.addEventListener("astro:page-load", initializeSubscribeForms);
+</script>

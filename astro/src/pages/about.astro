@@ -6,6 +6,7 @@ import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import FeedbackForm from "@/components/FeedbackForm.astro";
+import SubscribeForm from "@/components/SubscribeForm.astro";
 import config from "@/config";
 
 const about = await getEntry("pages", "about");
@@ -31,7 +32,10 @@ const { Content } = await render(about);
 
   <Main pageTitle={about.data.title} class="app-prose">
     <Content />
-    <FeedbackForm />
+    <div class="not-prose my-8 grid items-start gap-8 lg:grid-cols-[65fr_35fr]">
+      <FeedbackForm compact title="Get in touch" />
+      <SubscribeForm compact />
+    </div>
   </Main>
 
   <Footer />

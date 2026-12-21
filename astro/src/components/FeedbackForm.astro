@@ -2,17 +2,26 @@
 // src/components/FeedbackForm.astro
 export interface Props {
   compact?: boolean;
+  title?: string;
 }
-const { compact = false } = Astro.props;
+const {
+  compact = false,
+  title = compact ? "Something to say?" : "Get in touch",
+} = Astro.props;
 const formId = `feedback-form-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
-<section class="feedback-form my-8 border-t border-skin-line pt-6">
+<section
+  class:list={[
+    "feedback-form border-skin-line border-t pt-6",
+    compact ? "my-0" : "my-8",
+  ]}
+>
   <div id={`${formId}-wrapper`}>
-    <h3 class="text-lg font-semibold mb-2">
-      {compact ? "Something to say?" : "Get in touch"}
-    </h3>
-    <p class="text-sm text-skin-base/80 mb-4">
+    <h2 class="font-app mt-0 mb-2 text-lg font-semibold tracking-wide">
+      {title}
+    </h2>
+    <p class="font-app text-muted-foreground mt-2 mb-4 text-sm font-normal">
       Thoughts, corrections, or just want to say hello — drop a note below.
     </p>
 
@@ -20,13 +29,13 @@ const formId = `feedback-form-${Math.random().toString(36).slice(2, 8)}`;
       id={formId}
       action="https://formspree.io/f/mqpzvylr"
       method="POST"
-      class="flex flex-col gap-3 max-w-md"
+      class="flex max-w-md flex-col gap-3"
     >
       <input
         type="email"
         name="_replyto"
         placeholder="Your email (optional)"
-        class="placeholder:text-muted-foreground/80 px-3 py-2 rounded border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+        class="placeholder:text-muted-foreground/80 border-border bg-background text-foreground focus:ring-accent rounded border px-3 py-2 focus:ring-1 focus:outline-none"
       />
       <textarea
         name="message"
@@ -34,20 +43,26 @@ const formId = `feedback-form-${Math.random().toString(36).slice(2, 8)}`;
         required
         rows={compact ? 3 : 4}
         placeholder="Your message"
-        class="placeholder:text-muted-foreground/80 px-3 py-2 rounded border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-accent resize-none"
+        class="placeholder:text-muted-foreground/80 border-border bg-background text-foreground focus:ring-accent resize-none rounded border px-3 py-2 focus:ring-1 focus:outline-none"
       ></textarea>
 
-      <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+      <input
+        type="text"
+        name="_gotcha"
+        style="display:none"
+        tabindex="-1"
+        autocomplete="off"
+      />
 
       <button
         type="submit"
         disabled
-        class="self-start rounded bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50"
+        class="bg-accent text-accent-foreground self-start rounded px-4 py-2 text-sm font-medium transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50"
       >
         Send
       </button>
 
-      <p class="feedback-error text-sm text-red-500 hidden">
+      <p class="feedback-error hidden text-sm text-red-500">
         Something went wrong — please try again, or email me directly.
       </p>
     </form>
@@ -55,7 +70,8 @@ const formId = `feedback-form-${Math.random().toString(36).slice(2, 8)}`;
 
   <div id={`${formId}-success`} class="hidden">
     <p class="text-skin-base">
-      Thank you for taking a moment to write — I've received your message, and I'm grateful.
+      Thank you for taking a moment to write — I've received your message, and
+      I'm grateful.
     </p>
   </div>
 </section>
@@ -81,7 +97,7 @@ const formId = `feedback-form-${Math.random().toString(36).slice(2, 8)}`;
   message?.addEventListener("input", updateSubmitState);
   updateSubmitState();
 
-  form?.addEventListener("submit", async (e) => {
+  form?.addEventListener("submit", async e => {
     e.preventDefault();
     errorMsg?.classList.add("hidden");
 

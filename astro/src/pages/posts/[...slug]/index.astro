@@ -18,6 +18,7 @@ import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
 import ReadNext from "./_components/ReadNext.astro";
 import BookmarkButton from "@/components/BookmarkButton.astro";
 import FeedbackForm from "@/components/FeedbackForm.astro";
+import SubscribeForm from "@/components/SubscribeForm.astro";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -174,7 +175,10 @@ const ogImage = ogImageUrl
 
     <AdjacentPostNav {prevPost} {nextPost} />
 
-    <FeedbackForm compact />
+    <div class="my-8 grid gap-8 lg:grid-cols-[65fr_35fr]">
+      <FeedbackForm compact />
+      <SubscribeForm compact />
+    </div>
   </main>
   <Footer />
 </PostLayout>
@@ -231,84 +235,6 @@ const ogImage = ogImageUrl
     }
   }
   addHeadingLinks();
-
-  function attachCopyButtons() {
-    const copyButtonLabel = "Copy";
-    const codeBlocks = Array.from(document.querySelectorAll("pre"));
-
-    for (const codeBlock of codeBlocks) {
-      const wrapper = document.createElement("div");
-      wrapper.style.position = "relative";
-
-      const computedStyle = getComputedStyle(codeBlock);
-      const hasFileNameOffset =
-        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
-
-      const topClass = hasFileNameOffset
-        ? "top-(--file-name-offset)"
-        : "-top-3";
-
-      const copyButton = document.createElement("button");
-      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
-      copyButton.innerHTML = copyButtonLabel;
-      codeBlock.setAttribute("tabindex", "0");
-
-      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
-      wrapper.appendChild(codeBlock);
-      wrapper.appendChild(copyButton);
-
-      copyButton.addEventListener("click", async () => {
-        await copyCode(codeBlock, copyButton);
-      });
-    }
-
-    async function copyCode(block, button) {
-      const code = block.querySelector("code");
-      const rawText = code?.innerText ?? block.innerText;
-      const text = `${rawText.trimEnd()}\n\nBy Vishwas`;
-
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const helper = document.createElement("textarea");
-          helper.value = text;
-          helper.setAttribute("readonly", "");
-          helper.style.position = "fixed";
-          helper.style.opacity = "0";
-          document.body.appendChild(helper);
-          helper.select();
-          document.execCommand("copy");
-          document.body.removeChild(helper);
-        }
-      } catch {
-        const helper = document.createElement("textarea");
-        helper.value = text;
-        helper.setAttribute("readonly", "");
-        helper.style.position = "fixed";
-        helper.style.opacity = "0";
-        document.body.appendChild(helper);
-        helper.select();
-        try {
-          document.execCommand("copy");
-        } catch {
-          button.innerText = "Copy failed";
-          setTimeout(() => {
-            button.innerText = copyButtonLabel;
-          }, 1200);
-          return;
-        }
-        document.body.removeChild(helper);
-      }
-
-      button.innerText = "Copied";
-
-      setTimeout(() => {
-        button.innerText = copyButtonLabel;
-      }, 700);
-    }
-  }
-  attachCopyButtons();
 
   /** Accessible image lightbox for article images. */
   function initLightbox() {

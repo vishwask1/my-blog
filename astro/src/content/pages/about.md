@@ -14,7 +14,3 @@ Either way, I write. When you write to a machine, you search for solutions. When
 I'm based out of Bangalore; roots from Mangalore. I'm currently working for Nokia and taking life as it comes...
 
 Read and be bored.
-
-## Contact
-
-You can reach me at [vishwas.newdreams@gmail.com](mailto:vishwas.newdreams@gmail.com).
