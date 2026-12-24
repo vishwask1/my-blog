@@ -1,0 +1,75 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+
+const bookLists = await getCollection("books");
+const currentlyReading = bookLists.flatMap(entry =>
+  entry.data.status === "reading" ? entry.data.books : []
+);
+const readBooksByYear = bookLists
+  .flatMap(entry => (entry.data.status === "read" ? [entry.data] : []))
+  .sort((yearA, yearB) => yearB.year - yearA.year);
+---
+
+<Layout title={`Books | ${config.site.title}`} description="">
+  <Header />
+  <Breadcrumb />
+
+  <Main pageTitle="Books" pageDesc="">
+    <section class="mt-8">
+      <h2 class="text-xl font-semibold sm:text-2xl">Currently reading</h2>
+      {
+        currentlyReading.length > 0 ? (
+          <ul class="mt-4 space-y-3">
+            {currentlyReading.map(book => (
+              <li>
+                <span class="font-medium">{book.title}</span>
+                <span class="text-muted-foreground"> — {book.author}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="text-muted-foreground mt-3 italic">No books listed yet.</p>
+        )
+      }
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-xl font-semibold sm:text-2xl">Read</h2>
+      {
+        readBooksByYear.length > 0 ? (
+          readBooksByYear.map(({ year, books }) => (
+            <section
+              class="archive-year-group mt-6"
+              aria-labelledby={`read-${year}`}
+            >
+              <h3 id={`read-${year}`} class="text-2xl font-bold">
+                {year}
+                <sup class="text-muted-foreground ms-1 text-sm">
+                  {books.length}
+                </sup>
+              </h3>
+              <ul class="ms-6 mt-3 space-y-3 sm:ms-10">
+                {books.map(book => (
+                  <li>
+                    <span class="font-medium">{book.title}</span>
+                    <span class="text-muted-foreground"> — {book.author}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        ) : (
+          <p class="text-muted-foreground mt-3 italic">No books listed yet.</p>
+        )
+      }
+    </section>
+  </Main>
+
+  <Footer />
+</Layout>

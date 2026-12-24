@@ -4,6 +4,7 @@ export interface UIStrings {
     posts: string;
     filterByTopic: string;
     tags: string;
+    books: string;
     about: string;
     archives: string;
     search: string;

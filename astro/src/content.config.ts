@@ -34,4 +34,24 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { posts, pages };
+const bookEntrySchema = z.object({
+  title: z.string(),
+  author: z.string(),
+});
+
+const books = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.md", base: "./src/content/books" }),
+  schema: z.discriminatedUnion("status", [
+    z.object({
+      status: z.literal("reading"),
+      books: z.array(bookEntrySchema),
+    }),
+    z.object({
+      status: z.literal("read"),
+      year: z.number().int().min(1),
+      books: z.array(bookEntrySchema),
+    }),
+  ]),
+});
+
+export const collections = { posts, pages, books };

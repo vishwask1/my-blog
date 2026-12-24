@@ -6,6 +6,7 @@ export default {
     posts: "All Posts",
     filterByTopic: "Browse",
     tags: "Tags",
+    books: "Books",
     about: "About",
     archives: "Archives",
     search: "Search",
